@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Signature Process</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 50px auto; padding: 20px; background: #f5f5f5; }
+        .container { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; }
+        .info { background: #e7f3ff; padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .btn { padding: 12px 30px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #0056b3; }
+        input[type="file"] { margin: 20px 0; padding: 15px; border: 2px dashed #ddd; border-radius: 10px; width: 100%; }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #007bff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Digital Signature Process</h1>
+        
+        <div class="info">
+            <h3>How Digital Signatures Work:</h3>
+            <ol>
+                <li><strong>Step 1:</strong> Document is hashed using SHA-256</li>
+                <li><strong>Step 2:</strong> The hash is encrypted with your Private Key</li>
+                <li><strong>Step 3:</strong> The encrypted hash becomes your Digital Signature</li>
+            </ol>
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <h3>📄 Upload a Document to Sign</h3>
+            <form method="POST" enctype="multipart/form-data">
+                <input type="file" name="document" required accept=".pdf,.docx,.txt">
+                <br>
+                <button type="submit" class="btn">🚀 Start Signature Process</button>
+            </form>
+        </div>
+        
+        <p style="text-align: center;">
+            <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+        </p>
+    </div>
+</body>
+</html>

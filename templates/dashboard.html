@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Signature Verification System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e17;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header {
+            background: linear-gradient(135deg, #0f1a2e, #1a1a2e);
+            padding: 25px 30px;
+            border-radius: 16px;
+            border: 1px solid #00d4ff33;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header h1 {
+            font-size: 24px;
+            background: linear-gradient(90deg, #00d4ff, #7b2ffc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header .subtitle {
+            font-size: 14px;
+            color: #8892b0;
+            -webkit-text-fill-color: #8892b0;
+        }
+        .header .user-info {
+            color: #8892b0;
+            font-size: 15px;
+        }
+        .header .user-info strong {
+            color: #00d4ff;
+            -webkit-text-fill-color: #00d4ff;
+        }
+        
+        .card {
+            background: linear-gradient(145deg, #111827, #0f1a2e);
+            border: 1px solid #1e2d45;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .card h3 {
+            color: #ccd6f6;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 4px;
+            color: white;
+            display: inline-block;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .btn-success { background: linear-gradient(135deg, #00b894, #00a381); }
+        .btn-danger { background: linear-gradient(135deg, #e17055, #d63031); }
+        .btn-hash { background: linear-gradient(135deg, #00b894, #00a381); }
+        .btn-sign { background: linear-gradient(135deg, #e84393, #d63384); }
+        .btn-verify { background: linear-gradient(135deg, #fdcb6e, #f39c12); color: #111; }
+        .btn-verify:hover { color: #111; }
+        .btn-copy { background: linear-gradient(135deg, #00cec9, #00b894); }
+        .btn-primary { background: linear-gradient(135deg, #0984e3, #6c5ce7); }
+        
+        .two-col {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+        
+        .step-box {
+            background: #0f1a2e;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #00d4ff;
+        }
+        .step-box .step-icon { font-size: 22px; margin-right: 10px; }
+        .step-box .step-title { font-weight: 600; color: #ccd6f6; }
+        .step-box .step-desc { color: #8892b0; font-size: 14px; margin-top: 4px; }
+        .step-box.hash { border-left-color: #00b894; }
+        .step-box.sign { border-left-color: #e84393; }
+        .step-box.verify { border-left-color: #fdcb6e; }
+        
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 15px;
+            color: white;
+            flex-shrink: 0;
+        }
+        .step-number.green { background: #00b894; }
+        .step-number.pink { background: #e84393; }
+        .step-number.orange { background: #fdcb6e; color: #111; }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .step-title-text {
+            font-size: 17px;
+            font-weight: 600;
+            color: #ccd6f6;
+        }
+        
+        .status-badge {
+            font-size: 11px;
+            padding: 3px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .badge-ready { background: #00b894; color: white; }
+        .badge-locked { background: #e17055; color: white; }
+        .badge-pending { background: #fdcb6e; color: #111; }
+        
+        .file-wrapper {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .file-wrapper input[type="file"] {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 2px dashed #1e2d45;
+            border-radius: 8px;
+            background: #0f1a2e;
+            color: #8892b0;
+            cursor: pointer;
+        }
+        .file-wrapper input[type="file"]:hover { border-color: #00d4ff; }
+        .file-wrapper input[type="file"]::file-selector-button {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            background: #1e2d45;
+            color: #ccd6f6;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #1e2d45;
+            border-radius: 8px;
+            background: #0f1a2e;
+            color: #8892b0;
+            font-family: monospace;
+            font-size: 12px;
+            resize: vertical;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+        
+        .result-box {
+            padding: 18px;
+            border-radius: 10px;
+            margin: 12px 0;
+            border: 1px solid #00ff8833;
+            background: #0a2e1a;
+        }
+        .result-box.error {
+            border-color: #ff6b6b33;
+            background: #2e1a1a;
+        }
+        
+        .locked-box {
+            background: #1a1a2e;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 12px 0;
+            border: 1px dashed #e17055;
+            text-align: center;
+            color: #8892b0;
+        }
+        
+        .hash-preview {
+            background: #0f1a2e;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            word-break: break-all;
+            border: 1px solid #1e2d45;
+            margin: 8px 0;
+            color: #8892b0;
+        }
+        .hash-preview strong { color: #ccd6f6; }
+        
+        .public-key-box {
+            background: #0f1a2e;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #00d4ff44;
+            margin: 10px 0;
+        }
+        .public-key-box .key-content {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        .public-key-box .key-content::-webkit-scrollbar { width: 4px; }
+        .public-key-box .key-content::-webkit-scrollbar-track { background: #0f1a2e; }
+        .public-key-box .key-content::-webkit-scrollbar-thumb { background: #00d4ff; border-radius: 4px; }
+        .public-key-box .key-content pre {
+            color: #8892b0;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        
+        .section-divider {
+            text-align: center;
+            padding: 15px 0;
+            margin: 25px 0;
+            border-top: 1px solid #1e2d45;
+            border-bottom: 1px solid #1e2d45;
+            color: #00d4ff;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .section-divider .sub {
+            font-weight: 400;
+            font-size: 14px;
+            color: #8892b0;
+            letter-spacing: 0;
+            display: block;
+            margin-top: 4px;
+        }
+        
+        .activity-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #1e2d45;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .activity-item:last-child { border-bottom: none; }
+        
+        .verification-result {
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .verification-result.valid {
+            background: #0a2e1a;
+            border: 2px solid #00ff88;
+            color: #00ff88;
+        }
+        .verification-result.invalid {
+            background: #2e1a1a;
+            border: 2px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+        .verification-result .icon { font-size: 32px; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .stat {
+            background: #111827;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #1e2d45;
+        }
+        .stat .number { font-size: 30px; font-weight: 700; }
+        .stat .number.success { color: #00ff88; }
+        .stat .number.danger { color: #ff6b6b; }
+        .stat .label { color: #8892b0; font-size: 13px; margin-top: 5px; }
+        
+        .private-key-notice {
+            background: #1a1a3e;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid #e8439344;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .private-key-notice .lock-icon { font-size: 24px; }
+        .private-key-notice .notice-text {
+            color: #ccd6f6;
+            font-size: 14px;
+        }
+        .private-key-notice .notice-text strong { color: #e84393; }
+        
+        .icon-large { font-size: 40px; text-align: center; display: block; margin: 10px 0; opacity: 0.7; }
+        
+        .send-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin: 10px 0;
+        }
+        .send-item {
+            background: #111827;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #1e2d45;
+        }
+        .send-item .icon { font-size: 24px; }
+        .send-item .label { color: #ccd6f6; font-weight: 600; }
+        .send-item .desc { color: #8892b0; font-size: 12px; }
+        
+        @media (max-width: 900px) {
+            .two-col { grid-template-columns: 1fr; }
+            .header { flex-direction: column; text-align: center; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .send-box { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .file-wrapper { flex-direction: column; }
+            .file-wrapper input[type="file"] { width: 100%; }
+            .verification-result { font-size: 18px; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div>
+                <h1>🔐 Digital Signature Verification System</h1>
+                <div class="subtitle">Using RSA Cryptography for Document Integrity</div>
+            </div>
+            <span class="user-info">Welcome, <strong>{{ session.get("username", "Guest") }}</strong>!</span>
+        </div>
+
+        <div class="two-col">
+            <!-- MAIN COLUMN -->
+            <div>
+                <!-- QUICK ACTIONS -->
+                <div class="card">
+                    <h3>⚡ Quick Actions</h3>
+                    <a href="/generate_keys" class="btn btn-success">🔑 Generate RSA Key Pair</a>
+                    <a href="/logout" class="btn btn-danger">🚪 Logout</a>
+                    
+                    {% if has_keys %}
+                    <div class="public-key-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                            <strong style="color:#ccd6f6;">🔓 Your Public Key:</strong>
+                            <button class="btn btn-copy" onclick="copyPublicKey()" style="padding:5px 15px; font-size:12px;">📋 Copy</button>
+                        </div>
+                        <div class="key-content" id="publicKeyDisplay">
+                            <pre>{{ user.public_key }}</pre>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p style="color:#8892b0; margin-top:10px;">No RSA keys generated yet.</p>
+                    {% endif %}
+                </div>
+
+                <!-- PHASE 1: DOCUMENT SIGNING WORKFLOW -->
+                <div class="section-divider">
+                    📝 PHASE 1: Document Signing Workflow
+                    <span class="sub">Hash Document → Sign Hash</span>
+                </div>
+
+                <!-- STEP 1: HASH DOCUMENT -->
+                <div class="card">
+                    <div class="step-header">
+                        <span class="step-number green">1</span>
+                        <span class="step-title-text">Hash the Document</span>
+                        <span class="status-badge badge-pending">Required</span>
+                    </div>
+                    <div class="step-box hash">
+                        <span class="step-icon">🔢</span>
+                        <span class="step-title">SHA-256 Hashing</span>
+                        <div class="step-desc">Generate a unique SHA-256 hash fingerprint of your document.</div>
+                    </div>
+                    <div class="icon-large">📄 ➡️ 🔢</div>
+                    <form method="POST" action="/hash-document" enctype="multipart/form-data">
+                        <div class="file-wrapper">
+                            <input type="file" name="document" required accept=".pdf,.docx,.txt,.doc">
+                            <button type="submit" class="btn btn-hash">🔢 Hash Document</button>
+                        </div>
+                    </form>
+                    {% if session.get('hash_result') %}
+                    <div class="result-box">
+                        <p><strong>✅ Document Hashed Successfully</strong></p>
+                        <div class="hash-preview"><strong>SHA-256 Hash:</strong> {{ session.get('hash_result', '') }}</div>
+                        <p style="color:#8892b0; font-size:14px;">File: {{ session.get('hash_filename', '') }}</p>
+                        <a href="{{ url_for('download_hashed_file', filename=session.get('hash_filename', '')) }}" class="btn btn-hash" style="font-size:13px; padding:8px 16px;">⬇️ Download Hash File (.hash)</a>
+                    </div>
+                    {% else %}
+                    <div class="locked-box">📤 Upload a document to generate its SHA-256 hash.</div>
+                    {% endif %}
+                </div>
+
+                <!-- STEP 2: SIGN THE HASH -->
+                <div class="card">
+                    <div class="step-header">
+                        <span class="step-number pink">2</span>
+                        <span class="step-title-text">Sign the Hash</span>
+                        <span class="status-badge {% if session.get('hash_result') %}badge-ready{% else %}badge-locked{% endif %}">
+                            {% if session.get('hash_result') %}✅ Ready{% else %}🔒 Locked{% endif %}
+                        </span>
+                    </div>
+                    <div class="step-box sign">
+                        <span class="step-icon">🔐</span>
+                        <span class="step-title">RSA Digital Signature Generation</span>
+                        <div class="step-desc">Sign the document hash using your RSA Private Key.</div>
+                    </div>
+                    
+                    <div class="private-key-notice">
+                        <span class="lock-icon">🔒</span>
+                        <span class="notice-text">
+                            <strong>Private Key Required:</strong> Your private key will be used to sign the hashed document. 
+                            The private key is stored securely and never displayed.
+                        </span>
+                    </div>
+                    
+                    <div class="icon-large">🔢 ➡️ 🔐</div>
+                    
+                    {% if session.get('hash_result') %}
+                    <form method="POST" action="/sign-hashed">
+                        <button type="submit" class="btn btn-sign" style="width:100%; padding:15px; font-size:16px;">
+                            ✍️ Sign with Private Key
+                        </button>
+                    </form>
+                    <p style="color:#8892b0; font-size:13px; margin-top:8px; text-align:center;">
+                        ⚠️ The hash will be signed using your RSA Private Key.
+                    </p>
+                    {% if session.get('signature_result') %}
+                    <div class="result-box">
+                        <p><strong>✅ Hash Signed Successfully</strong></p>
+                        <p style="color:#8892b0; font-size:14px;">Signature File: {{ session.get('signature_filename', '') }}</p>
+                        <p style="color:#00ff88; font-size:13px;">🔐 Signed with your private key.</p>
+                        <a href="{{ url_for('download_signature_file', filename=session.get('signature_filename', '')) }}" class="btn btn-sign" style="font-size:13px; padding:8px 16px;">⬇️ Download Signature (.sig)</a>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="locked-box">🔒 Please hash a document first (Step 1).</div>
+                    {% endif %}
+                </div>
+
+                <!-- SEND TO RECIPIENT -->
+                <div class="card" style="border: 1px solid #00d4ff44; background: #0f1a2e;">
+                    <h3>📤 Send to Recipient</h3>
+                    <div class="send-box">
+                        <div class="send-item">
+                            <div class="icon">📄</div>
+                            <div class="label">Original Document</div>
+                            <div class="desc">The file you signed</div>
+                        </div>
+                        <div class="send-item">
+                            <div class="icon">✍️</div>
+                            <div class="label">Signature File (.sig)</div>
+                            <div class="desc">The signature generated</div>
+                        </div>
+                        <div class="send-item">
+                            <div class="icon">🔓</div>
+                            <div class="label">Public Key</div>
+                            <div class="desc">Copy from the box above</div>
+                        </div>
+                    </div>
+                    <p style="color:#8892b0; font-size:14px; text-align:center;">
+                        <strong>Send all three items</strong> to the recipient for verification.
+                    </p>
+                </div>
+
+                <!-- PHASE 2: VERIFICATION WORKFLOW -->
+                <div class="section-divider">
+                    🔍 PHASE 2: Verification Workflow
+                    <span class="sub">Upload Document → Upload Signature → Paste Public Key → Verify</span>
+                </div>
+
+                <!-- VERIFICATION FORM -->
+                <div class="card" style="border: 2px solid #fdcb6e44;">
+                    <h3>🔍 Verify Document Integrity</h3>
+                    <div class="step-box verify">
+                        <span class="step-icon">🔍</span>
+                        <span class="step-title">Upload Files for Verification</span>
+                        <div class="step-desc">The system will hash the document, decrypt the signature, and compare the results.</div>
+                    </div>
+
+                    <form method="POST" action="/verify-integrity" enctype="multipart/form-data">
+                        <div style="margin:15px 0;">
+                            <label style="color:#ccd6f6; font-weight:600; display:block; margin-bottom:5px;">
+                                📄 1. Upload Original Document
+                            </label>
+                            <input type="file" name="original_document" required accept=".pdf,.docx,.txt,.doc">
+                        </div>
+
+                        <div style="margin:15px 0;">
+                            <label style="color:#ccd6f6; font-weight:600; display:block; margin-bottom:5px;">
+                                ✍️ 2. Upload Signature File (.sig)
+                            </label>
+                            <input type="file" name="signature_file" required accept=".sig">
+                        </div>
+
+                        <div style="margin:15px 0;">
+                            <label style="color:#ccd6f6; font-weight:600; display:block; margin-bottom:5px;">
+                                🔓 3. Paste Signer's Public Key
+                            </label>
+                            <textarea name="public_key" rows="4" placeholder="Paste the sender's public key here..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-verify" style="width:100%; padding:16px; font-size:18px; margin-top:10px;">
+                            🔍 Verify Integrity
+                        </button>
+                    </form>
+
+                    <!-- Verification Result -->
+                    {% if session.get('verification_result') == 'valid' %}
+                    <div class="verification-result valid">
+                        <span class="icon">✅</span>
+                        <span>VALID — Document is Authentic</span>
+                    </div>
+                    <div class="result-box">
+                        <p><strong>✅ The document is authentic and has not been modified.</strong></p>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin:15px 0;">
+                            <div>
+                                <p style="color:#8892b0; font-size:13px;"><strong>New Hash:</strong></p>
+                                <div class="hash-preview" style="font-size:10px;">{{ session.get('new_hash', '')[:64] }}</div>
+                            </div>
+                            <div>
+                                <p style="color:#8892b0; font-size:13px;"><strong>Verified Hash:</strong></p>
+                                <div class="hash-preview" style="font-size:10px;">{{ session.get('verified_hash', '')[:64] }}</div>
+                            </div>
+                        </div>
+                        <p style="color:#00ff88; font-weight:600;">✅ Both hashes match! Document is authentic.</p>
+                    </div>
+                    {% elif session.get('verification_result') == 'invalid' %}
+                    <div class="verification-result invalid">
+                        <span class="icon">❌</span>
+                        <span>INVALID — Document Tampered</span>
+                    </div>
+                    <div class="result-box error">
+                        <p><strong>❌ The document has been altered or the signature is invalid!</strong></p>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin:15px 0;">
+                            <div>
+                                <p style="color:#8892b0; font-size:13px;"><strong>New Hash:</strong></p>
+                                <div class="hash-preview" style="font-size:10px;">{{ session.get('new_hash', '')[:64] }}</div>
+                            </div>
+                            <div>
+                                <p style="color:#8892b0; font-size:13px;"><strong>Verified Hash:</strong></p>
+                                <div class="hash-preview" style="font-size:10px;">{{ session.get('verified_hash', '')[:64] }}</div>
+                            </div>
+                        </div>
+                        <p style="color:#ff6b6b; font-weight:600;">❌ Hashes do NOT match! Document tampered.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- SIDE COLUMN -->
+            <div>
+                <div class="card">
+                    <h3>📊 Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat">
+                            <div class="number success">{{ successful_verifications }}</div>
+                            <div class="label">✅ Verified</div>
+                        </div>
+                        <div class="stat">
+                            <div class="number danger">{{ failed_verifications }}</div>
+                            <div class="label">❌ Failed</div>
+                        </div>
+                    </div>
+                    <p style="color:#8892b0; font-size:14px; margin-top:12px; text-align:center;">
+                        Accuracy: <strong>{{ detection_accuracy }}%</strong>
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h3>📋 Recent Activity</h3>
+                    {% if recent_activities %}
+                        {% for activity in recent_activities %}
+                        <div class="activity-item">
+                            <span>
+                                {% if activity.activity_type == 'key_generated' %}🔑
+                                {% elif activity.activity_type == 'document_hashed' %}🔢
+                                {% elif activity.activity_type == 'document_signed' %}✍️
+                                {% elif activity.activity_type == 'signature_verified' and activity.status == 'success' %}✅
+                                {% elif activity.activity_type == 'signature_verified' and activity.status == 'failed' %}❌
+                                {% else %}⚠️{% endif %}
+                                {{ activity.activity_type.replace("_", " ").title() }}
+                            </span>
+                            <span style="color:#8892b0; font-size:12px;">{{ activity.timestamp.strftime("%H:%M") }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <p style="color:#8892b0;">No recent activity.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function copyPublicKey() {
+            var keyElement = document.getElementById('publicKeyDisplay');
+            var key = keyElement.textContent.trim();
+            navigator.clipboard.writeText(key).then(function() {
+                alert('Public key copied to clipboard!');
+            }).catch(function() {
+                var textArea = document.createElement('textarea');
+                textArea.value = key;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Public key copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Document</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+        .container { border: 1px solid #ddd; padding: 30px; border-radius: 10px; background: white; }
+        .btn { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #0056b3; }
+        input[type="file"] { margin: 20px 0; padding: 10px; }
+        h1 { color: #333; }
+        .info { background: #e7f3ff; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sign Document</h1>
+        <div class="info">
+            <p><strong>Algorithm:</strong> RSA-PSS with SHA-256</p>
+            <p><strong>Key Size:</strong> 4096 bits</p>
+            <p><strong>Signature Format:</strong> .sig file</p>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="document" required>
+            <br>
+            <button type="submit" class="btn">Sign Document</button>
+        </form>
+        <p><a href="/dashboard">Back to Dashboard</a></p>
+    </div>
+</body>
+</html>

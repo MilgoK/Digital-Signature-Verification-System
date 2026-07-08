@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify Document</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+        .container { border: 1px solid #ddd; padding: 30px; border-radius: 10px; background: white; }
+        .btn { padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #1e7e34; }
+        input[type="file"] { margin: 10px 0; padding: 10px; }
+        h1 { color: #333; }
+        .info { background: #e7f3ff; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        label { font-weight: bold; display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Verify Document</h1>
+        <div class="info">
+            <p><strong>Algorithm:</strong> RSA-PSS with SHA-256</p>
+            <p><strong>Key Size:</strong> 4096 bits</p>
+            <p><strong>Verification:</strong> Upload document + signature file</p>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            <label>Document (PDF, TXT, etc.):</label>
+            <input type="file" name="document" required>
+            <label>Signature File (.sig):</label>
+            <input type="file" name="signature" accept=".sig" required>
+            <br>
+            <button type="submit" class="btn">Verify Document</button>
+        </form>
+        <p><a href="/dashboard">Back to Dashboard</a></p>
+    </div>
+</body>
+</html>
